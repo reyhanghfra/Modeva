@@ -124,7 +124,6 @@
 </section>
 @endif
 @endsection
-@extends('layouts.storefront')
 
 @section('title', 'MODEVA - Koleksi Fashion Pilihan')
 @section('meta_description', 'Temukan koleksi fashion MODEVA dengan potongan timeless dan palet warna natural.')

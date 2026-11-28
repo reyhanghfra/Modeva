@@ -71,6 +71,14 @@ class Order extends Model
     }
 
     /**
+     * Relasi ke data pengiriman (kurir dan resi) pesanan ini.
+     */
+    public function shipment(): HasOne
+    {
+        return $this->hasOne(Shipment::class);
+    }
+
+    /**
      * Format total transaksi dalam mata uang Rupiah.
      */
     public function getFormattedTotalAttribute(): string
