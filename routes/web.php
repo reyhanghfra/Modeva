@@ -17,6 +17,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Pelanggan\PaymentController as PelangganPaymentController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
+use App\Http\Controllers\Pelanggan\OrderController as PelangganOrderController;
 use App\Models\Order;
 use App\Http\Controllers\Storefront\ProductController as StorefrontProductController;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +83,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware(['auth', 'role:pelanggan'])
     ->get('/akun', [CustomerDashboardController::class, 'index'])
     ->name('pelanggan.dashboard');
+
+// Lacak Pesanan Pelanggan
+Route::middleware(['auth', 'role:pelanggan'])
+    ->get('/pesanan', [PelangganOrderController::class, 'index'])
+    ->name('pelanggan.orders.history');
 
 // Area Pembayaran Pelanggan (Transfer & Bukti Pembayaran)
 Route::prefix('pesanan/{order}/pembayaran')->name('pelanggan.payments.')->group(function () {
