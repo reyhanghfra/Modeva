@@ -48,7 +48,7 @@
     <h2 class="font-serif text-4xl sm:text-5xl mt-2 mb-10">Belanja berdasarkan kategori</h2>
     <div class="grid gap-5 md:grid-cols-3">
         @foreach ($categories as $c)
-            <a href="{{ $catalog }}" class="group relative block aspect-[3/4] rounded-[2rem] overflow-hidden bg-[#D9CFC2]">
+            <a href="{{ route('products.index', ['category' => $c->slug]) }}" class="group relative block aspect-[3/4] rounded-[2rem] overflow-hidden bg-[#D9CFC2]">
                 @if ($img = $src($c->image))
                     <img src="{{ $img }}" alt="{{ $c->name }}" loading="lazy" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                 @endif
@@ -78,7 +78,7 @@
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         @foreach ($newest as $p)
-            <x-product-card :product="$p" :href="$catalog" :new="true" />
+            <x-product-card :product="$p" :new="true" />
         @endforeach
     </div>
 </section>
@@ -118,7 +118,7 @@
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         @foreach ($bestSellers as $p)
-            <x-product-card :product="$p" :href="$catalog" />
+            <x-product-card :product="$p" />
         @endforeach
     </div>
 </section>
