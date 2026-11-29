@@ -18,6 +18,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\Admin\ShipmentController as AdminShipmentController;
 use App\Http\Controllers\Petugas\ShipmentController as PetugasShipmentController;
+use App\Http\Controllers\Petugas\PaymentController as PetugasPaymentController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Pelanggan\PaymentController as PelangganPaymentController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
@@ -96,25 +97,24 @@ Route::middleware('guest')->group(function () {
 // Logout Pengguna Terautentikasi
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Dasbor Pelanggan
-Route::middleware(['auth', 'role:pelanggan'])
-    ->get('/akun', [CustomerDashboardController::class, 'index'])
-    ->name('pelanggan.dashboard');
+// Area Akun Pelanggan (dasbor, lacak pesanan, konfirmasi diterima, ubah password)
+Route::middleware(['auth', 'role:pelanggan'])->group(function () {
+    // Dasbor Pelanggan
+    Route::get('/akun', [CustomerDashboardController::class, 'index'])->name('pelanggan.dashboard');
 
-// Lacak Pesanan Pelanggan
-Route::middleware(['auth', 'role:pelanggan'])
-    ->get('/pesanan', [PelangganOrderController::class, 'index'])
-    ->name('pelanggan.orders.history');
+    // Lacak Pesanan Pelanggan
+    Route::get('/pesanan', [PelangganOrderController::class, 'index'])->name('pelanggan.orders.history');
 
-// Lacak Pesanan Pelanggan
-Route::middleware(['auth', 'role:pelanggan'])
-    ->get('/pesanan', [PelangganOrderController::class, 'index'])
-    ->name('pelanggan.orders.history');
+    // Konfirmasi pesanan diterima (kepemilikan pesanan dicek di controller)
+    Route::patch('/pesanan/{order}/selesai', [PelangganOrderController::class, 'complete'])
+        ->name('pelanggan.orders.complete');
 
-// Konfirmasi pesanan diterima (BARU)
-Route::middleware(['auth', 'role:pelanggan'])
-    ->patch('/pesanan/{order}/selesai', [PelangganOrderController::class, 'complete'])
-    ->name('pelanggan.orders.complete');
+    // Ubah password pelanggan
+    Route::get('/akun/password', [PasswordController::class, 'edit'])->name('pelanggan.password.edit');
+    Route::put('/akun/password', [PasswordController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('pelanggan.password.update');
+});
 
 // Area Pembayaran Pelanggan (Transfer & Bukti Pembayaran)
 Route::prefix('pesanan/{order}/pembayaran')->name('pelanggan.payments.')->group(function () {
@@ -176,6 +176,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Fitur 7: Laporan Penjualan
     Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/laporan/ekspor', [ReportController::class, 'export'])->name('reports.export');
+    Route::get('/laporan/pdf', [ReportController::class, 'exportPdf'])->name('reports.pdf');
 
     // Foto Situs (hero, promo, kategori, produk)
     Route::get('/foto', [PhotoController::class, 'edit'])->name('photos.edit');
@@ -189,6 +190,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Area Petugas (Khusus Role Petugas)
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/dashboard', [PetugasDashboardController::class, 'index'])->name('dashboard');
+
+    // Pengiriman
     Route::get('/shipments', [PetugasShipmentController::class, 'index'])->name('shipments.index');
     Route::post('/shipments/{order}/ship', [PetugasShipmentController::class, 'ship'])->name('shipments.ship');
+
+    // Verifikasi pembayaran
+    Route::get('/payments', [PetugasPaymentController::class, 'index'])->name('payments.index');
+    Route::get('/payments/{payment}', [PetugasPaymentController::class, 'show'])->name('payments.show');
+    Route::post('/payments/{payment}/verify', [PetugasPaymentController::class, 'verify'])->name('payments.verify');
+    Route::post('/payments/{payment}/reject', [PetugasPaymentController::class, 'reject'])->name('payments.reject');
+
+    // Ubah password
+    Route::get('/pengaturan/password', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/pengaturan/password', [PasswordController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('password.update');
 });

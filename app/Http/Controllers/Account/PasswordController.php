@@ -17,9 +17,13 @@ class PasswordController extends Controller
      */
     public function edit(Request $request): View
     {
-        return view('admin.password.edit', [
-            'user' => $request->user(),
-        ]);
+        $view = match ($request->user()->role) {
+            'petugas'   => 'petugas.password.edit',
+            'pelanggan' => 'pelanggan.password.edit',
+            default     => 'admin.password.edit',
+        };
+
+        return view($view, ['user' => $request->user()]);
     }
 
     /**

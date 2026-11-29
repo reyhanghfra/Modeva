@@ -117,7 +117,7 @@ class DashboardTest extends TestCase
         $response->assertSee('Pesanan Terbaru');
         $response->assertSee('MDV-DONE-02');
         $response->assertSee('Data Transaksi');
-        $response->assertSee(route('admin.transactions.index'));
+        $response->assertSee(route('petugas.shipments.index'));
     }
 
     public function test_petugas_dashboard_displays_zero_counts_when_database_is_empty(): void
@@ -153,5 +153,20 @@ class DashboardTest extends TestCase
         $this->assertGuest();
 
         $this->get(route('petugas.dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_petugas_can_open_payment_and_shipment_pages(): void
+    {
+        $petugas = User::factory()->create(['role' => 'petugas', 'is_active' => true]);
+
+        $this->actingAs($petugas)->get(route('petugas.payments.index'))->assertOk();
+        $this->actingAs($petugas)->get(route('petugas.shipments.index'))->assertOk();
+    }
+
+    public function test_petugas_cannot_open_admin_transactions(): void
+    {
+        $petugas = User::factory()->create(['role' => 'petugas', 'is_active' => true]);
+
+        $this->actingAs($petugas)->get(route('admin.transactions.index'))->assertForbidden();
     }
 }

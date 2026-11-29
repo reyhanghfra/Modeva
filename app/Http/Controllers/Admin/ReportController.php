@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Admin\ReportService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -86,6 +87,43 @@ class ReportController extends Controller
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Cache-Control' => 'max-age=0, no-cache, must-revalidate',
         ]);
+    }
+
+    /**
+     * Mengekspor laporan penjualan periode terpilih ke format PDF.
+     */
+    public function exportPdf(Request $request, ReportService $reportService): Response
+    {
+        [$start, $end, $isFiltered] = $this->resolvePeriod($request);
+
+        $summary = $reportService->summary($start, $end);
+        $topProducts = $reportService->topProducts($start, $end, 50);
+        $orders = $reportService->completedOrders($start, $end);
+
+        $filename = sprintf(
+            'laporan-penjualan-%s-sd-%s.pdf',
+            $start->format('Y-m-d'),
+            $end->format('Y-m-d')
+        );
+
+        $reportService->recordActivity(
+            'Mengekspor laporan penjualan (PDF)',
+            $request->user(),
+            $start,
+            $end,
+            $isFiltered,
+            $request->ip(),
+            ['filename' => $filename]
+        );
+
+        return Pdf::loadView('admin.reports.export-pdf', compact(
+            'summary',
+            'topProducts',
+            'orders',
+            'start',
+            'end',
+            'isFiltered',
+        ))->setPaper('a4', 'portrait')->download($filename);
     }
 
     /**

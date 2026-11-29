@@ -1,47 +1,80 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Modeva — Toko Fashion Online
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+Aplikasi e-commerce fashion berbasis **Laravel 13** dengan tiga peran pengguna (Admin, Petugas, Pelanggan),
+alur pesanan bertahap, verifikasi pembayaran transfer, pengiriman dengan nomor resi, dan laporan penjualan.
 
-## Prerequisites
+## Fitur utama
 
-Verify that PHP and Composer are available:
+- **Pelanggan:** katalog produk, keranjang, checkout, unggah bukti transfer, lacak pesanan, konfirmasi pesanan diterima, ubah password.
+- **Petugas:** verifikasi/penolakan pembayaran, input kurir dan nomor resi, dasbor operasional, ubah password.
+- **Admin:** kelola pengguna (tambah, ubah, nonaktifkan, tentukan peran), produk dan varian, kategori, pelanggan, inventori, transaksi (cari/filter/paginasi), laporan periode (ekspor Excel dan PDF), foto situs, dasbor dengan grafik.
 
-```sh
-php -v
-composer -V
+Alur status pesanan: `Menunggu Pembayaran → Verifikasi Pembayaran → Diproses → Dikirim → Selesai` (atau `Dibatalkan`).
+
+## Kebutuhan sistem
+
+- PHP 8.3+ (ekstensi: mbstring, openssl, pdo, fileinfo, gd)
+- Composer 2
+- Node.js 18+ dan npm
+- SQLite (bawaan) atau MySQL
+
+## Instalasi
+
+```bash
+# 1. Pasang dependensi (termasuk barryvdh/laravel-dompdf untuk ekspor PDF)
+composer install
+npm install
+
+# 2. Siapkan environment
+cp .env.example .env          # Windows: copy .env.example .env
+php artisan key:generate
+
+# 3. Siapkan database
+#    SQLite  : buat file kosong database/database.sqlite
+#              (Windows: type nul > database\database.sqlite)
+#    MySQL   : buat database "modeva", lalu atur DB_* di file .env
+php artisan migrate --seed
+
+# 4. Tautkan folder penyimpanan (agar foto tampil)
+php artisan storage:link
+
+# 5. Build aset dan jalankan
+npm run build
+php artisan serve
 ```
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+Buka http://127.0.0.1:8000.
 
-macOS:
+Untuk pengembangan, jalankan `npm run dev` di terminal terpisah sebagai pengganti `npm run build`.
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
+> `php artisan migrate --seed` membuat akun uji, 6 produk contoh dengan foto, dan **36 transaksi contoh** (6 dari `OrderSeeder` + 30 dari `TransactionSeeder`, tanggal tersebar 45 hari terakhir dengan berbagai status).
+> Untuk mengulang dari awal: `php artisan migrate:fresh --seed`.
+
+## Akun uji
+
+Semua akun memakai kata sandi `password` (sesuai `UserSeeder`; ubah di sini jika Anda mengubah seeder).
+
+| Peran | Email | Keterangan |
+|---|---|---|
+| Admin | `admin@modeva.test` | Akses penuh dasbor admin |
+| Petugas | `petugas@modeva.test` | Verifikasi pembayaran dan pengiriman |
+| Pelanggan | `pelanggan@modeva.test` | Belanja dan lacak pesanan |
+| Pelanggan nonaktif | `nonaktif@modeva.test` | Untuk menguji penolakan login akun nonaktif |
+
+## Menjalankan test
+
+```bash
+php artisan test
 ```
 
-Windows PowerShell:
+## Struktur singkat
 
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
+- `app/Http/Middleware/EnsureRole.php` — pembatas akses per peran (`role:admin`, `role:petugas`, `role:pelanggan`)
+- `app/Http/Requests/` — validasi (Form Request)
+- `app/Services/` — logika verifikasi pembayaran, laporan, dan statistik dasbor
+- `database/seeders/` — data contoh (`TransactionSeeder` = 30 transaksi); foto contoh di `database/seeders/images/`
+- `tests/Feature/` — feature test per modul
 
-Linux:
+## Catatan
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+Seluruh data contoh bersifat fiktif. Foto produk contoh hanya untuk keperluan pengembangan.

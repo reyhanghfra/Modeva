@@ -1,19 +1,9 @@
 @php
-    $transactionsRoute = Route::has('petugas.transactions.index')
-        ? 'petugas.transactions.index'
-        : (Route::has('admin.transactions.index') ? 'admin.transactions.index' : null);
-
     $menus = [
-        [
-            'name' => 'Dasbor Operasional',
-            'icon' => 'home',
-            'route' => 'petugas.dashboard',
-        ],
-        [
-            'name' => 'Data Transaksi',
-            'icon' => 'receipt',
-            'route' => $transactionsRoute,
-        ],
+        ['name' => 'Dasbor Operasional',   'icon' => 'home',         'route' => 'petugas.dashboard'],
+        ['name' => 'Verifikasi Pembayaran','icon' => 'shield-check', 'route' => 'petugas.payments.index'],
+        ['name' => 'Pengiriman dan Resi',  'icon' => 'truck',        'route' => 'petugas.shipments.index'],
+        ['name' => 'Ubah Password',        'icon' => 'settings',     'route' => 'petugas.password.edit'],
     ];
 
     $currentUser = Auth::user();

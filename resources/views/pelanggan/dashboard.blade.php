@@ -19,6 +19,7 @@
         <p class="uppercase tracking-[0.3em] text-xs font-semibold text-[#78716C]">Akun Saya</p>
         <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-[#1C1917] mt-2">Halo, {{ \Illuminate\Support\Str::before($user->name, ' ') }}</h1>
         <p class="text-sm text-[#78716C] mt-2">Pantau pesanan dan pembayaran Anda di sini.</p>
+        <a href="{{ route('pelanggan.password.edit') }}" class="inline-block mt-3 text-sm underline text-[#78716C] hover:text-[#1C1917]">Ubah Password</a>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">

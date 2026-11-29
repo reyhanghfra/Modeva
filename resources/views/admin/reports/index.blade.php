@@ -25,6 +25,14 @@
                 icon="download"
             >
                 Ekspor Excel
+                <x-admin.button
+                :href="route('admin.reports.pdf', request()->only(['start_date', 'end_date']))"
+                variant="outline"
+                size="sm"
+                icon="download"
+            >
+                Ekspor PDF
+            </x-admin.button>
             </x-admin.button>
         </x-slot:action>
     </x-admin.page-header>

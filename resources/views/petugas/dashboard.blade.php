@@ -4,9 +4,7 @@
 
 @section('content')
 @php
-    $transactionsUrl = Route::has('petugas.transactions.index')
-        ? route('petugas.transactions.index')
-        : (Route::has('admin.transactions.index') ? route('admin.transactions.index') : '#');
+    $transactionsUrl = route('petugas.shipments.index');
 @endphp
 
 <div class="space-y-8">
