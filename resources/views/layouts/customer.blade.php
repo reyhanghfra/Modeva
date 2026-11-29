@@ -18,6 +18,7 @@
     $catalog = Route::has('katalog.index') ? route('katalog.index') : (Route::has('products.index') ? route('products.index') : '#');
     $track = Route::has('pelanggan.orders.history') ? route('pelanggan.orders.history') : (Route::has('pelanggan.orders.index') ? route('pelanggan.orders.index') : '#');
     $cart = Route::has('cart.index') ? route('cart.index') : '#';
+    $cartCount = array_sum(session('cart', []));
     $navLinks = [
         ['Beranda', $home, request()->routeIs('home')],
         ['Belanja', $catalog, false],
@@ -49,9 +50,11 @@
             <div class="flex-1 flex items-center justify-end gap-2 sm:gap-4 text-sm">
                 <a href="{{ $catalog }}" class="p-2 rounded-full hover:bg-[#EDE7DF]" aria-label="Cari produk">
                     <x-icon name="search" class="w-5 h-5" />
-                </a>
-                <a href="{{ $cart }}" class="p-2 rounded-full hover:bg-[#EDE7DF]" aria-label="Keranjang">
+                <a href="{{ $cart }}" class="relative p-2 rounded-full hover:bg-[#EDE7DF]" aria-label="Keranjang">
                     <x-icon name="shopping-bag" class="w-5 h-5" />
+                    @if ($cartCount)
+                        <span class="absolute top-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A89480] px-1 text-[10px] font-medium text-white">{{ $cartCount }}</span>
+                    @endif
                 </a>
                 @auth
                     <a href="{{ route(auth()->user()->homeRoute()) }}" class="hidden sm:inline text-[#78716C] hover:text-[#1C1917]">Akun Saya</a>
