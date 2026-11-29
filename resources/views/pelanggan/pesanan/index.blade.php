@@ -3,7 +3,13 @@
 @section('title', 'Lacak Pesanan - MODEVA')
 
 @section('content')
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        @if (session('success'))
+        <div class="mt-8 bg-emerald-50 text-emerald-800 text-sm p-3 rounded-xl text-center">{{ session('success') }}</div>
+    @endif
+    @if ($errors->any())
+        <div class="mt-8 bg-rose-50 text-rose-800 text-sm p-3 rounded-xl text-center">{{ $errors->first() }}</div>
+    @endif
     <div class="text-center">
         <p class="text-xs tracking-[0.3em] uppercase text-[#78716C]">Status Pesanan</p>
         <h1 class="font-serif text-5xl sm:text-6xl font-semibold text-[#1C1917] mt-4">Lacak Pesanan</h1>
@@ -85,15 +91,30 @@
                 </ol>
             @endif
 
+            {{-- Konfirmasi pesanan diterima --}}
+            @if ($order->status === 'dikirim')
+                <div class="border-t border-[#EFECE6] bg-[#FAF8F5] px-6 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div>
+                        <p class="text-sm font-semibold text-[#1C1917]">Sudah menerima pesanan?</p>
+                        <p class="mt-1 text-xs text-[#78716C]">Pastikan produk sudah sampai dan dalam kondisi baik sebelum mengonfirmasi.</p>
+                    </div>
+                    <form method="POST"
+                          action="{{ route('pelanggan.orders.complete', $order) }}"
+                          onsubmit="return confirm('Konfirmasi bahwa pesanan sudah diterima dalam kondisi baik?')">
+                        @csrf
+                        @method('PATCH')
+                        <button type="submit" class="px-7 py-3 rounded-full bg-[#222222] text-white text-sm font-medium hover:bg-black transition-colors">
+                            Pesanan Diterima
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             {{-- Detail --}}
             <div class="grid md:grid-cols-3 border-t border-[#EFECE6] divide-y md:divide-y-0 md:divide-x divide-[#EFECE6]">
                 <div class="p-6 sm:p-8">
                     <h2 class="text-sm text-[#1C1917]">Informasi Pengiriman</h2>
-                    <p class="mt-4 text-xs font-semibold text-[#1C1917]">{{ $order->user->name }}</p>
-                    <p class="mt-2 text-xs leading-relaxed text-[#78716C]">{{ $order->shipping_address ?? '-' }}</p>
-                    @if ($customer?->phone)
-                        <p class="mt-2 text-xs text-[#78716C]">{{ $customer->phone }}</p>
-                    @endif
+                    <p class="mt-4 text-xs leading-relaxed text-[#78716C] whitespace-pre-line">{{ $order->shipping_address ?? '-' }}</p>
                 </div>
 
                 <div class="p-6 sm:p-8">
