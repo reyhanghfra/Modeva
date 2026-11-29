@@ -75,17 +75,20 @@
                 <div class="mt-6 rounded-xl bg-[#F4EFEB] px-4 py-3 text-sm text-[#78716C]">Varian produk belum tersedia.</div>
             @endif
 
-            <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+            <form method="POST" action="{{ route('cart.store') }}" class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-end">
+                @csrf
+                <input type="hidden" name="variant_id" id="variant-id">
                 <label class="w-full space-y-2 sm:w-28">
                     <span class="block text-xs font-medium uppercase tracking-[0.14em] text-[#57534E]">Jumlah</span>
                     <input id="quantity" name="quantity" type="number" value="1" min="1" step="1" @disabled(! $hasAvailableStock) class="w-full rounded-xl border border-[#D9D0C5] bg-white px-4 py-3 text-sm focus:border-[#78716C] focus:outline-none focus:ring-1 focus:ring-[#78716C] disabled:bg-[#F4EFEB]">
                 </label>
-                <button id="add-to-cart" type="button" @disabled(! $hasAvailableStock) class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#1F1F1E] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#33312E] disabled:cursor-not-allowed disabled:bg-[#A8A29E]">
+                <button id="add-to-cart" type="submit" @disabled(! $hasAvailableStock) class="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-[#1F1F1E] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#33312E] disabled:cursor-not-allowed disabled:bg-[#A8A29E]">
                     Tambah ke Keranjang
                 </button>
-            </div>
-            <p class="mt-3 text-xs leading-5 text-[#8A8178]">Keranjang belum tersedia. Pilihan produk belum dapat dikirim sebagai pesanan.</p>
-            <p id="cart-notice" class="mt-2 min-h-5 text-xs font-medium text-[#78716C]" role="status" aria-live="polite"></p>
+            </form>
+            @error('quantity')
+                <p class="mt-2 text-xs font-medium text-rose-800">{{ $message }}</p>
+            @enderror
         </section>
     </div>
 
@@ -120,13 +123,13 @@
                 const quantityInput = document.getElementById('quantity');
                 const stockStatus = document.getElementById('variant-stock-status');
                 const cartButton = document.getElementById('add-to-cart');
-                const cartNotice = document.getElementById('cart-notice');
+                const variantIdInput = document.getElementById('variant-id');
 
                 const updateStock = () => {
                     const selectedVariant = variants.find((variant) =>
                         variant.color === colorSelect.value && variant.size === sizeSelect.value
                     );
-
+                    variantIdInput.value = selectedVariant?.id ?? '';
                     if (!selectedVariant) {
                         stockStatus.textContent = 'Pilih warna dan ukuran untuk melihat ketersediaan.';
                         stockStatus.className = 'min-h-6 text-sm text-[#78716C]';
@@ -197,9 +200,6 @@
                 sizeSelect.addEventListener('change', updateStock);
                 quantityInput.addEventListener('change', updateStock);
 
-                cartButton.addEventListener('click', () => {
-                    cartNotice.textContent = 'Fitur keranjang belum tersedia. Silakan kembali lagi nanti.';
-                });
             });
         </script>
     @endif
