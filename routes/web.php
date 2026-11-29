@@ -14,6 +14,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\PhotoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Pelanggan\PaymentController as PelangganPaymentController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
@@ -62,6 +63,13 @@ Route::bind('order', function ($value, $route) {
 
 // Beranda pelanggan (publik)
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Keranjang Belanja (disimpan di session, tamu boleh menambah)
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
+Route::patch('/keranjang/{variant}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/{variant}', [CartController::class, 'destroy'])->name('cart.destroy');
+
 Route::get('/products', [StorefrontProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [StorefrontProductController::class, 'show'])->name('products.show');
 

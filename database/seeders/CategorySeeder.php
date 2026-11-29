@@ -29,11 +29,6 @@ class CategorySeeder extends Seeder
                 'description' => 'Tas tangan kulit premium, shoulder bag, tote bag kanvas pantai, dan dompet fungsional.',
                 'is_active' => true,
             ],
-            [
-                'name' => 'Aksesoris',
-                'description' => 'Pelengkap gaya busana: ikat pinggang kulit, scarf sutra, topi fedora, dan kacamata hitam.',
-                'is_active' => true,
-            ],
         ];
 
         foreach ($categories as $data) {

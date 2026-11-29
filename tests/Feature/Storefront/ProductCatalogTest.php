@@ -148,7 +148,6 @@ class ProductCatalogTest extends TestCase
             ->assertSee('Rp320.000')
             ->assertSee('Kemeja linen pilihan')
             ->assertSee('Tambah ke Keranjang')
-            ->assertSee('Keranjang belum tersedia')
             ->assertSee('Stok menipis');
 
         $variantOptions = $response->viewData('variantOptions');
