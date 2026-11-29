@@ -16,18 +16,18 @@ class CategorySeeder extends Seeder
         $categories = [
             [
                 'name' => 'Pakaian',
-                'description' => 'Koleksi busana wanita dan pria eksklusif, dress linen, blazer, kemeja, dan setelan kasual premium.',
-                'is_active' => true,
+                'description' => 'Koleksi busana pria dan wanita: blazer, kemeja flanel, jeans, dan padu padan kasual premium.',
+                'image' => 'kategori/pakaian.jpg',
             ],
             [
                 'name' => 'Sepatu',
-                'description' => 'Alas kaki bergaya minimalis, sneakers kulit putih, sandal hak blok, dan loafers elegan.',
-                'is_active' => true,
+                'description' => 'Alas kaki bergaya minimalis: sneakers kulit putih, boots, dan sepatu harian yang nyaman.',
+                'image' => 'kategori/sepatu.jpg',
             ],
             [
                 'name' => 'Tas',
-                'description' => 'Tas tangan kulit premium, shoulder bag, tote bag kanvas pantai, dan dompet fungsional.',
-                'is_active' => true,
+                'description' => 'Tas kulit premium dengan potongan rapi untuk kerja maupun acara santai.',
+                'image' => 'kategori/tas.jpg',
             ],
         ];
 
@@ -38,7 +38,8 @@ class CategorySeeder extends Seeder
                     'name' => $data['name'],
                     'slug' => Str::slug($data['name']),
                     'description' => $data['description'],
-                    'is_active' => $data['is_active'],
+                    'image' => SiteImageSeeder::publish($data['image']),
+                    'is_active' => true,
                 ]
             );
         }

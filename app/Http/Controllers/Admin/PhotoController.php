@@ -37,12 +37,11 @@ class PhotoController extends Controller
         $data = $request->validate([
             'type' => 'required|in:hero,promo,category,product',
             'id' => 'required_if:type,category,product|integer',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image' => 'required|image|mimes:jpg,jpeg,png,webp,gif,bmp,svg,avif',
         ], [
             'image.required' => 'Pilih file foto terlebih dahulu.',
             'image.image' => 'File harus berupa gambar.',
-            'image.mimes' => 'Format foto harus JPG, PNG, atau WebP.',
-            'image.max' => 'Ukuran foto maksimal 2 MB.',
+            'image.mimes' => 'Format foto tidak didukung.',
         ]);
 
         $path = $request->file('image')->store('site', 'public');

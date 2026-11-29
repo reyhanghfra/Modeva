@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CustomerSeeder::class,
             ProductSeeder::class,
+            SiteImageSeeder::class,
             OrderSeeder::class,
             PaymentSeeder::class,
         ]);

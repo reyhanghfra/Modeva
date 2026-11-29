@@ -39,7 +39,7 @@
                         </div>
 
                         <p class="text-sm font-medium text-[#1C1917] truncate">{{ $it['label'] }}</p>
-                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" required
+                        <input type="file" name="image" accept="image/*" required
                                class="block w-full text-xs text-[#78716C] file:mr-3 file:rounded-full file:border-0 file:bg-[#EDE7DF] file:px-4 file:py-2 file:text-xs file:font-medium file:text-[#1C1917]">
                         <x-admin.button type="submit" size="sm">Simpan Foto</x-admin.button>
                     </form>
