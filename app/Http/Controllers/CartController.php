@@ -5,24 +5,33 @@ namespace App\Http\Controllers;
 use App\Models\ProductVariant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CartController extends Controller
 {
     public function index(Request $request): View
     {
+        $lines = self::lines($request);
+        $subtotal = $lines->sum(fn ($l) => (int) $l['variant']->product->price * $l['quantity']);
+
+        return view('cart.index', compact('lines', 'subtotal'));
+    }
+
+    /**
+     * Isi keranjang saat ini: item yang tidak tersedia dibuang dan jumlah disesuaikan dengan stok terbaru.
+     */
+    public static function lines(Request $request): Collection
+    {
         $cart = $request->session()->get('cart', []);
 
-        // Buang item yang sudah tidak tersedia dan sesuaikan jumlah dengan stok terbaru
         $lines = ProductVariant::with('product')->whereIn('id', array_keys($cart))->get()
             ->filter(fn ($v) => $v->product->is_active && $v->stock > 0)
             ->map(fn ($v) => ['variant' => $v, 'quantity' => min($cart[$v->id], $v->stock)]);
 
         $request->session()->put('cart', $lines->mapWithKeys(fn ($l) => [$l['variant']->id => $l['quantity']])->all());
 
-        $subtotal = $lines->sum(fn ($l) => (int) $l['variant']->product->price * $l['quantity']);
-
-        return view('cart.index', compact('lines', 'subtotal'));
+        return $lines;
     }
 
     public function store(Request $request): RedirectResponse
