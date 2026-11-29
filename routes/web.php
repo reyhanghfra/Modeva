@@ -15,6 +15,9 @@ use App\Http\Controllers\Admin\PhotoController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Admin\ShipmentController as AdminShipmentController;
+use App\Http\Controllers\Petugas\ShipmentController as PetugasShipmentController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Pelanggan\PaymentController as PelangganPaymentController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
@@ -70,6 +73,12 @@ Route::post('/keranjang', [CartController::class, 'store'])->name('cart.store');
 Route::patch('/keranjang/{variant}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/keranjang/{variant}', [CartController::class, 'destroy'])->name('cart.destroy');
 
+// Checkout (khusus pelanggan)
+Route::middleware(['auth', 'role:pelanggan'])->group(function () {
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+});
+
 Route::get('/products', [StorefrontProductController::class, 'index'])->name('products.index');
 Route::get('/products/{product:slug}', [StorefrontProductController::class, 'show'])->name('products.show');
 
@@ -96,6 +105,16 @@ Route::middleware(['auth', 'role:pelanggan'])
 Route::middleware(['auth', 'role:pelanggan'])
     ->get('/pesanan', [PelangganOrderController::class, 'index'])
     ->name('pelanggan.orders.history');
+
+// Lacak Pesanan Pelanggan
+Route::middleware(['auth', 'role:pelanggan'])
+    ->get('/pesanan', [PelangganOrderController::class, 'index'])
+    ->name('pelanggan.orders.history');
+
+// Konfirmasi pesanan diterima (BARU)
+Route::middleware(['auth', 'role:pelanggan'])
+    ->patch('/pesanan/{order}/selesai', [PelangganOrderController::class, 'complete'])
+    ->name('pelanggan.orders.complete');
 
 // Area Pembayaran Pelanggan (Transfer & Bukti Pembayaran)
 Route::prefix('pesanan/{order}/pembayaran')->name('pelanggan.payments.')->group(function () {
@@ -161,9 +180,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Foto Situs (hero, promo, kategori, produk)
     Route::get('/foto', [PhotoController::class, 'edit'])->name('photos.edit');
     Route::post('/foto', [PhotoController::class, 'update'])->name('photos.update');
+
+    // Pengiriman dan Resi
+    Route::get('/shipments', [AdminShipmentController::class, 'index'])->name('shipments.index');
+    Route::post('/shipments/{order}', [AdminShipmentController::class, 'update'])->name('shipments.update');
 });
 
 // Area Petugas (Khusus Role Petugas)
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
     Route::get('/dashboard', [PetugasDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/shipments', [PetugasShipmentController::class, 'index'])->name('shipments.index');
+    Route::post('/shipments/{order}/ship', [PetugasShipmentController::class, 'ship'])->name('shipments.ship');
 });
