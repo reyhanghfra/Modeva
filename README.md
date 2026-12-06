@@ -52,7 +52,7 @@ Buka http://127.0.0.1:8000.
 
 Untuk pengembangan, jalankan `npm run dev` di terminal terpisah sebagai pengganti `npm run build`.
 
-> `php artisan migrate --seed` membuat akun uji, 6 produk contoh dengan foto, dan **36 transaksi contoh** (6 dari `OrderSeeder` + 30 dari `TransactionSeeder`, tanggal tersebar 45 hari terakhir dengan berbagai status).
+> `php artisan migrate --seed` membuat akun uji, 6 produk contoh dengan foto, dan **35 transaksi contoh** (5 dari `OrderSeeder` + 30 dari `TransactionSeeder`, tanggal tersebar 45 hari terakhir dengan berbagai status).
 > Untuk mengulang dari awal: `php artisan migrate:fresh --seed`.
 
 ## Akun uji
