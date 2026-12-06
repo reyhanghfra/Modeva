@@ -16,7 +16,7 @@ Alur status pesanan: `Menunggu Pembayaran → Verifikasi Pembayaran → Diproses
 - PHP 8.3+ (ekstensi: mbstring, openssl, pdo, fileinfo, gd)
 - Composer 2
 - Node.js 18+ dan npm
-- SQLite (bawaan) atau MySQL
+- MySQL (disarankan, sesuai `.env.example`) atau SQLite
 
 ## Instalasi
 
@@ -30,10 +30,15 @@ cp .env.example .env          # Windows: copy .env.example .env
 php artisan key:generate
 
 # 3. Siapkan database
-#    SQLite  : buat file kosong database/database.sqlite
-#              (Windows CMD: type nul > database\database.sqlite)
-#    MySQL   : buat database "modeva", lalu atur DB_* di file .env
+#    MySQL (default .env.example): buat database kosong bernama "db_modeva"
+#    (DB_USERNAME=root, DB_PASSWORD kosong; ubah di .env jika berbeda), lalu:
 php artisan migrate --seed
+#
+#    Alternatif: impor langsung file db_modeva.sql ke database "db_modeva"
+#    lewat HeidiSQL/phpMyAdmin, tanpa menjalankan migrate --seed.
+#
+#    SQLite (opsional): ubah DB_CONNECTION=sqlite di .env dan hapus baris DB_* lainnya,
+#    buat file kosong database/database.sqlite (Windows CMD: type nul > database\database.sqlite)
 
 # 4. Tautkan folder penyimpanan (agar foto tampil)
 php artisan storage:link
@@ -74,6 +79,10 @@ php artisan test
 - `app/Services/` — logika verifikasi pembayaran, laporan, dan statistik dasbor
 - `database/seeders/` — data contoh (`TransactionSeeder` membuat 30 transaksi); foto contoh di `database/seeders/images/`
 - `tests/Feature/` — feature test per modul
+
+## Repositori
+
+https://github.com/reyhanghfra/Modeva
 
 ## Catatan
 

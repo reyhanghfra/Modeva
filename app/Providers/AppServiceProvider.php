@@ -8,6 +8,7 @@ use App\Policies\PaymentPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +26,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Memaksa skema HTTPS jika diakses melalui tunnel Cloudflare
+        if (str_contains(request()->getHost(), 'trycloudflare.com')) {
+            URL::forceScheme('https');
+        }
+
         Paginator::defaultView('vendor.pagination.admin');
 
         Gate::policy(User::class, UserPolicy::class);

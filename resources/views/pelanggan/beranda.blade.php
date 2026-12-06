@@ -20,9 +20,8 @@
         <div class="relative p-8 sm:p-12 lg:p-20 max-w-2xl">
             <p class="text-xs tracking-[0.3em] uppercase text-[#78716C]">Koleksi Terbaru {{ date('Y') }}</p>
             <h1 class="font-serif text-5xl sm:text-7xl lg:text-8xl leading-[0.95] mt-6">
-                Sederhana,<br><em class="text-[#A89480]">berkelas</em>, abadi.
+                Gaya yang<br><em class="text-[#A89480]">bicara</em> sendiri.
             </h1>
-            <p class="mt-8 max-w-md text-[#57534E] leading-relaxed">Linen, wol, dan kulit pilihan dalam palet netral yang mudah dipadukan untuk keseharian Anda.</p>
             <div class="mt-10 flex flex-wrap gap-3">
                 <a href="{{ $catalog }}" class="px-7 py-3.5 rounded-full bg-[#222222] text-white text-sm font-medium hover:bg-black transition-colors">Belanja Sekarang</a>
                 <a href="#kategori" class="px-7 py-3.5 rounded-full border border-[#D0C5B8] text-sm font-medium hover:bg-white/60 transition-colors">Lihat Kategori</a>
